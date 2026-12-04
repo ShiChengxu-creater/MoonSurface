@@ -14,7 +14,7 @@
 从提交 `6453803` 发布，并通过三后端真实注册表消费者验证；后续提交记录发布事实。
 
 **0.3.0 源码候选**新增受约束 QEM 简化。给定目标面数，返回简化网格、实际面数和停止原因。
-QEM 可从本地源码或 ZIP 调用；Mooncakes 安装仍使用已发布的 0.2.1。
+QEM 可从本地源码或 ZIP 调用。下方 Mooncakes 安装示例使用已发布的 0.2.1。
 用法和实测见 [QEM.md](docs/QEM.md)，发布记录见 [REGISTRY_RELEASE.md](docs/REGISTRY_RELEASE.md)。
 
 ## 模型处理能力
