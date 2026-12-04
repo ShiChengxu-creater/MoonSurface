@@ -54,6 +54,20 @@ fn j_pair(pair : (Int, Int)) -> Json {
 }
 
 ///|
+fn model_from_snapshot(
+  snapshot : @surface.ModelSnapshot,
+) -> @surface.Model raise @surface.SurfaceError {
+  @surface.Model::new(
+    snapshot.mesh,
+    attributes=snapshot.attributes,
+    corner_uvs=snapshot.corner_uvs,
+    materials=snapshot.materials,
+    feature_edges=snapshot.feature_edges,
+    sharp_angle_degrees=180.0,
+  )
+}
+
+///|
 fn model_execute(fields : Map[String, Json]) -> Json raise Error {
   keys(fields, [
     "format", "positions", "triangles", "attributes", "corner_uvs", "materials",
@@ -184,14 +198,42 @@ fn model_execute(fields : Map[String, Json]) -> Json raise Error {
             ]),
           ),
         )
-        model = @surface.Model::new(
-          result.output.mesh,
-          attributes=result.output.attributes,
-          corner_uvs=result.output.corner_uvs,
-          materials=result.output.materials,
-          feature_edges=result.output.feature_edges,
-          sharp_angle_degrees=180.0,
+        model = model_from_snapshot(result.output)
+        last_snapshot = Some(result.output)
+      }
+      String("simplify_qem") => {
+        keys(op, ["kind", "target_faces", "max_attempts"])
+        let result = @surface.simplify_qem(
+          model,
+          integer(required(op, "target_faces")),
+          max_attempts=optional_int(op, "max_attempts", 100_000),
         )
+        let report = result.report
+        let reason = match report.stop {
+          @surface.TargetReached => "target_reached"
+          @surface.NoLegalCandidate => "no_legal_candidate"
+          @surface.AttemptBudget => "attempt_budget"
+        }
+        reports.push(
+          Json::object(
+            Map([
+              ("kind", Json::string("simplify_qem")),
+              ("input_faces", j_int(report.input_faces)),
+              ("target_faces", j_int(report.target_faces)),
+              ("output_faces", j_int(report.output_faces)),
+              ("attempts", j_int(report.attempts)),
+              ("collapses", j_int(report.collapses)),
+              ("rejected_topology", j_int(report.rejected_topology)),
+              ("rejected_geometry", j_int(report.rejected_geometry)),
+              ("rejected_attributes", j_int(report.rejected_attributes)),
+              ("max_quadric_cost", Json::number(report.max_quadric_cost)),
+              ("stop", Json::string(reason)),
+              ("vertex_map", Json::array(result.output.vertex_map.map(j_int))),
+              ("face_map", Json::array(result.output.face_map.map(j_int))),
+            ]),
+          ),
+        )
+        model = model_from_snapshot(result.output)
         last_snapshot = Some(result.output)
       }
       String("split") | String("flip") | String("collapse") => {

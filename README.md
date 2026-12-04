@@ -2,7 +2,8 @@
 
 [![validation](https://github.com/ShiChengxu-creater/MoonSurface/actions/workflows/ci.yml/badge.svg)](https://github.com/ShiChengxu-creater/MoonSurface/actions/workflows/ci.yml)
 
-纯 MoonBit 的模型表面处理库：传递属性、保留锐边与接缝，执行局部编辑及各向同性重网格化，
+纯 MoonBit 的模型表面处理库，支持局部编辑、Loop 细分、各向同性重网格化和受约束 QEM 简化。
+处理时传递属性、保留锐边与接缝，
 输出可交给渲染器、模型工具或资产管线的几何、UV、材质和法线数据。
 核心支持 native、JS、wasm-gc，不依赖 C++/Python 几何库或渲染引擎。
 
@@ -11,7 +12,10 @@
 同机对照的五组任务输出与 0.2.0 逐字节一致，具体收益及限制见 [SCALE.md](docs/SCALE.md)。
 [`0.2.1`](https://mooncakes.io/docs/ShiChengxu/moonsurface@0.2.1) 已于 2026-11-24
 从提交 `6453803` 发布，并通过三后端真实注册表消费者验证；后续提交记录发布事实。
-QEM 尚未实现。发布事实见 [REGISTRY_RELEASE.md](docs/REGISTRY_RELEASE.md)。
+
+**0.3.0 源码候选**新增受约束 QEM 简化。给定目标面数，返回简化网格、实际面数和停止原因。
+QEM 可从本地源码或 ZIP 调用；Mooncakes 安装仍使用已发布的 0.2.1。
+用法和实测见 [QEM.md](docs/QEM.md)，发布记录见 [REGISTRY_RELEASE.md](docs/REGISTRY_RELEASE.md)。
 
 ## 模型处理能力
 
@@ -22,7 +26,8 @@ QEM 尚未实现。发布事实见 [REGISTRY_RELEASE.md](docs/REGISTRY_RELEASE.m
 | 特征保护 | 二面角、显式边、边界、UV/材质/离散界面形成约束；特征顶点保守锁定，分裂继承约束 |
 | 编辑/导出 | Model split/flip/受检内部 collapse、存活标记与 compact 映射；按特征分组重算面角法线 |
 | 重网格化 | 拆长边、折短边、价数改善、切向松弛、参考 BVH 投影和属性重采样 |
-| 质量约束 | 最小角底线、原表面见证点及新面采样距离检查；操作/拒绝分类与停止原因 |
+| 重网格质量约束 | 最小角底线、原表面见证点及新面采样距离检查 |
+| QEM 简化 | 按累积平面误差选取合法折边，锁定约束顶点，报告目标面数、实际面数和停止原因 |
 | 原几何能力 | Mesh 半边、边界与邻域、独立数组导出、几何 Loop 与法线接口继续保留 |
 
 详细范围见 [MODEL_CONTRACT.md](docs/MODEL_CONTRACT.md)，真实模型与独立对照见
@@ -54,10 +59,11 @@ python tools/check.py --target js
 moon run examples/local_edit --target js
 moon run examples/loop_refine --target js
 moon run examples/feature_remesh --target js
+moon run examples/qem_lod --target js
 ```
 
-三个例子分别完成局部编辑、四面体细分、带 UV/材质和离散通道的特征保护重网格化。
-第三个实际检查属性对应及原锐边覆盖。替换 target 可用 native 或 wasm-gc。
+四个例子覆盖局部编辑、四面体细分、带属性的特征保护重网格化，以及指定目标面数的 QEM 简化。
+替换 target 可用 native 或 wasm-gc。
 
 真实模型是许可明确的 glTF 局部几何，包含原始面角 UV 和材质；无需下载贴图：
 
@@ -96,7 +102,7 @@ members = [ "./MoonSurface", "./app" ]
 ```toml
 name = "local/surface_demo"
 version = "0.0.0"
-import { "ShiChengxu/moonsurface@0.2.1" }
+import { "ShiChengxu/moonsurface@0.3.0" }
 ```
 
 `app/moon.pkg`：
@@ -142,11 +148,12 @@ python tools/verify.py --target wasm-gc
 python tools/verify.py --target native
 ```
 
-覆盖格式/接口漂移、显式 check/build/test、三个示例、Loop 独立参考、源码/实际 ZIP 消费者、
+覆盖格式/接口漂移、显式 check/build/test、四个示例、Loop 独立参考、源码/实际 ZIP 消费者、
 六个固定种子模型任务及四类损坏结果负控。JS 另跑真实模型与 13 项文件 CLI 检查。
-当前 MoonBit 测试 50 项/后端，包括四组种子共 480 次连续编辑、失败快照保持、
-反复重网格/压缩重导入及资源失败。源码/ZIP/注册表消费者各 5 项；数量不代表覆盖率。
+当前 MoonBit 测试 56 项/后端，包括四组种子共 480 次连续编辑、失败快照保持、
+反复重网格/压缩重导入及 QEM 停止与回退。0.3.0 的源码和实际 ZIP 消费者各 6 项。
 JS 文件宿主另验证 4 个变换/折面任务、21 类非法任务和重复输出一致性。
+QEM 验证另用独立最小二乘对照、真实模型和接缝样本检查折边、面数与几何质量。
 
 外部对照另外运行，需要可选依赖：
 

@@ -86,3 +86,6 @@ rejections. Stops: IterationLimit, OperationBudget, StableUnderConstraints,
 StorageLimit. Zero attempt budget returns a detached unchanged result. Completion
 does not imply every edge is in-band. Local witness redistribution cost depends on
 samples assigned to affected faces; no constant-time or large-mesh speed claim.
+
+Version 0.3.0 also offers target-face QEM simplification on `Model`. Its placement,
+attribute transfer, stop conditions and examples are in [QEM.md](QEM.md).

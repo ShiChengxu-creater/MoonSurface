@@ -8,9 +8,30 @@ interpolation (`linear`, `unit`, `discrete`) and V rows of values.
 Model operations: split/flip/collapse (edge pair, optional fraction for split and
 collapse); remesh (target_edge_length, optional iterations, max_operations,
 relaxation, minimum_angle, max_deviation). Complete real jobs are in `fixtures/real/`.
+Version 0.3 adds the `simplify_qem` operation to the same format.
 Results include channels, corner UVs/normals, materials, features, patch labels,
 compact maps and categorized reports. Maps refer to the current operation's Model
 id domain; reimport/compact starts another domain. Errors contain no partial mesh.
+
+## Target-face simplification
+
+```json
+{"kind":"simplify_qem","target_faces":560,"max_attempts":100000}
+```
+
+`target_faces` is a required integer from 0 through 1,000,000. Each accepted
+internal collapse removes two faces. `target_reached` means at most the requested
+count. `max_attempts` defaults to 100,000 and accepts integers from 0 through
+200,000. Each tried placement counts once, including rejections.
+
+The report includes `input_faces`, `target_faces`, `output_faces`, `attempts`,
+`collapses`, `rejected_topology`, `rejected_geometry`, `rejected_attributes`,
+`max_quadric_cost`, `stop`, `vertex_map` and `face_map`. A valid job that stops
+above its target returns `ok:true` and the valid partial result with
+`no_legal_candidate` or `attempt_budget`. Following operations see compact ids.
+[Algorithm, constraints and measured cases](QEM.md).
+
+## Geometry-only operations
 
 The file CLI accepts one UTF-8 JSON request; it does not import common model formats.
 An example with directed quarter-edge splitting:
@@ -46,8 +67,7 @@ Operations, in order:
 
 `fraction` is optional (default .5); `levels` is required. Limits accept only
 `max_vertices`, `max_input_faces`, `max_output_faces`, `max_levels`; defaults and
-ceilings are in `NUMERICS.md`. This geometry-only format has no collapse or QEM;
-collapse is available in `moonsurface-model/1`, and QEM is not implemented.
+ceilings are in `NUMERICS.md`. Use `moonsurface-model/1` for collapse and QEM.
 
 Success includes `ok:true`, `format:"moonsurface-result/1"`, complete `positions`,
 `triangles`, `stats`, and one small report per operation. Loop reports include

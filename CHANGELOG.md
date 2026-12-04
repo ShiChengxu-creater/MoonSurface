@@ -1,5 +1,15 @@
 # Changes
 
+## 0.3.0 — local release candidate
+
+- Add target-face constrained QEM via the Model API and `moonsurface-model/1`.
+- Accumulate plane quadrics, solve for an optimal placement with bounded fallbacks,
+  and refresh the priority queue around each accepted collapse.
+- Retain protected vertices, material assignments and pinned corner UVs. Return
+  compact maps, rejection counts and reasons for stopping above the target.
+- Validate against an independent least-squares solve and real Avocado and Suzanne
+  meshes. Run the new example and source/ZIP consumer test on all three targets.
+
 ## 0.2.1 — published 2026-11-24
 
 - Keep the public API and remeshing policy compatible with 0.2.0.

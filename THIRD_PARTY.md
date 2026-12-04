@@ -9,6 +9,7 @@ in `AI_USAGE.md`.
 | --- | --- |
 | Bundled MoonBit core `0.10.14+7d59c7ec9` | Runtime standard library, Apache-2.0 |
 | [Loop 1987](https://www.microsoft.com/en-us/research/publication/smooth-subdivision-surfaces-based-on-triangles/) | Algorithm reference; no paper text/code redistributed |
+| [Garland and Heckbert 1997](https://www.mgarland.org/files/papers/quadrics.pdf) | Quadric error metrics reference for the independently written constrained simplifier |
 | [Geometry Central](https://geometry-central.net/surface/surface_mesh/basics/) | Topology design background; no code copied |
 | [Illinois geometry course](https://cs418.cs.illinois.edu/website/text/make-geom.html) | Weight/normal cross-check; no code copied |
 | [CGAL mesh processing](https://doc.cgal.org/latest/Polygon_mesh_processing/index.html) | Remeshing design reference; independent implementation |
@@ -30,7 +31,8 @@ Full process and filter-only timings are retained but are not a fair speed compa
 
 Python references/checkers are newly authored and also AI-assisted; independent
 structure does not imply a human-certified oracle. MeshLab provides the external
-comparison; OpenMesh validation and a QEM implementation remain future work.
+comparison for remeshing. QEM uses an independent NumPy least-squares check and
+the same licensed real assets. OpenMesh validation remains future work.
 
 CI invokes MIT-licensed GitHub actions checkout v4, setup-node v4, setup-python v5
 and upload-artifact v4. The official installer obtains the fixed MoonBit toolchain.

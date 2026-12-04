@@ -224,6 +224,7 @@ fn ModelState::collapse(
   remove : Int,
   t : Double,
   max_edge_length : Double,
+  placement? : Vec3? = None,
 ) -> Unit raise SurfaceError {
   let ids = self.edge_faces(keep, remove)
   if !finite(t) || t < 0.0 || t > 1.0 {
@@ -245,10 +246,26 @@ fn ModelState::collapse(
   if common != 2 {
     raise CollapseTopology(keep, remove)
   }
-  let point = v_lerp(self.points[keep], self.points[remove], t)
+  let point = match placement {
+    Some(value) => value
+    None => v_lerp(self.points[keep], self.points[remove], t)
+  }
+  let object_point = placement.map(fn(value) {
+    v_add(v_scale(value, self.scale), self.origin)
+  })
+  if object_point is Some(p) && (!finite(p.x) || !finite(p.y) || !finite(p.z)) {
+    raise NumericalFailure("collapse placement is not representable")
+  }
   let rows : Array[Array[Double]] = []
   for attr in self.attributes {
-    rows.push(attribute_blend(attr, keep, remove, t))
+    let row = try attribute_blend(attr, keep, remove, t) catch {
+      NumericalFailure(_) if placement is Some(_) =>
+        raise AttributeConflict(attr.name)
+      error => raise error
+    } noraise {
+      value => value
+    }
+    rows.push(row)
   }
   let edge_face = self.faces[ids[0]]
   let uv = uv_lerp(edge_face.corner(keep), edge_face.corner(remove), t)
@@ -290,6 +307,26 @@ fn ModelState::collapse(
     seen[key] = true
     if !self.face_ok(f, proposed, keep, point) {
       raise NumericalFailure("collapse geometry/UV inversion")
+    }
+    if object_point is Some(p) {
+      // A projected optimum can round onto a neighbor when exported back to
+      // object coordinates, even when the normalized triangle is valid.
+      let object_vertices = verts.map(fn(v) {
+        if v == keep {
+          p
+        } else {
+          v_add(v_scale(self.points[v], self.scale), self.origin)
+        }
+      })
+      let (a, b, c) = (
+        object_vertices[0],
+        object_vertices[1],
+        object_vertices[2],
+      )
+      if degenerate(a, b, c) ||
+        normal_dot(self.face_normal(f), unit_face(a, b, c)) <= 1.0e-8 {
+        raise NumericalFailure("collapse loses geometry in object coordinates")
+      }
     }
     for v in verts {
       if v != keep && v_length(v_sub(self.points[v], point)) > max_edge_length {

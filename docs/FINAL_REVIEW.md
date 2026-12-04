@@ -17,6 +17,9 @@ Publication update: 0.2.1 has now been published from `6453803`, after four CI j
 passed. Fresh three-target registry consumers passed 5 tests per target, public
 source/archive hashes matched, and the README registry app returned 16 faces.
 
+Development after the November submission adds the target-face QEM workflow in
+the 0.3.0 source candidate. See [QEM and its verification](QEM.md).
+
 ## Deliverables and evidence
 
 | Item | Reproduce / inspect |

@@ -135,7 +135,7 @@ independent 1% bound (Suzanne's measured sample maximum is 1.2567%).
 
 The report retains elapsed times for diagnosis. MoonSurface measurements include
 Node process startup and JSON serialization, while reference times cover the
-MeshLab filter only. They cannot substantiate a speed comparison. There is no
-current large-mesh or RSS benchmark and no QEM implementation. The independent
-checker and product were AI-assisted; agreement is evidence, not a human oracle
-or proof. See [MODEL_CONTRACT.md](MODEL_CONTRACT.md) and [AI_USAGE.md](../AI_USAGE.md).
+MeshLab filter only. They cannot substantiate a speed comparison. The independent
+checker and product were AI-assisted. Later remeshing scale measurements and
+face-target QEM runs are recorded separately.
+[Remeshing scale](SCALE.md) · [QEM measurements](QEM.md) · [AI usage](../AI_USAGE.md).

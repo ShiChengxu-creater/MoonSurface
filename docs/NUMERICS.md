@@ -70,5 +70,5 @@ is checked before using it for allocation.
 
 Limits count vertices/faces rather than RSS. Parsing, copies, JSON text, maps,
 halfedges and the old/new meshes consume additional memory. The Node output limit
-does not prevent allocation of a larger string by MoonBit. No benchmark, peak-RSS
-bound, 80k-face performance result or QEM numeric policy has been established yet.
+does not prevent allocation of a larger string by MoonBit. See [SCALE.md](SCALE.md)
+for remeshing measurements and [QEM.md](QEM.md) for normalized QEM placement and costs.

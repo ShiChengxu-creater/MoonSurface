@@ -8,6 +8,8 @@ import {
 // Values
 pub fn remesh_isotropic(Model, Double, iterations? : Int, max_operations? : Int, relaxation? : Double, minimum_angle? : Double, max_deviation? : Double) -> RemeshResult raise SurfaceError
 
+pub fn simplify_qem(Model, Int, max_attempts? : Int) -> SimplifyResult raise SurfaceError
+
 pub fn subdivide_loop(Mesh, Int) -> LoopResult raise SurfaceError
 
 // Errors
@@ -195,6 +197,33 @@ pub(all) enum RemeshStop {
 pub fn RemeshStop::equal(Self, Self) -> Bool
 pub fn RemeshStop::not_equal(Self, Self) -> Bool
 pub fn RemeshStop::to_repr(Self) -> @debug.Repr
+
+pub(all) struct SimplifyReport {
+  input_faces : Int
+  target_faces : Int
+  output_faces : Int
+  attempts : Int
+  collapses : Int
+  rejected_topology : Int
+  rejected_geometry : Int
+  rejected_attributes : Int
+  max_quadric_cost : Double
+  stop : SimplifyStop
+}
+
+pub(all) struct SimplifyResult {
+  output : ModelSnapshot
+  report : SimplifyReport
+}
+
+pub(all) enum SimplifyStop {
+  TargetReached
+  NoLegalCandidate
+  AttemptBudget
+} derive(Eq, @debug.Debug)
+pub fn SimplifyStop::equal(Self, Self) -> Bool
+pub fn SimplifyStop::not_equal(Self, Self) -> Bool
+pub fn SimplifyStop::to_repr(Self) -> @debug.Repr
 
 pub(all) struct SplitReport {
   vertex : Int

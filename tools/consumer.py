@@ -113,8 +113,30 @@ test "consumer/attribute-aware model and protected remeshing" {
 '''
 
 
+QEM_TESTS = r'''///|
+test "consumer/target-driven QEM API" {
+  let mesh = @surface.Mesh::from_indexed([
+    { x: 1.0, y: 0.0, z: 0.0 }, { x: 0.0, y: 1.0, z: 0.0 },
+    { x: -1.0, y: 0.0, z: 0.0 }, { x: 0.0, y: -1.0, z: 0.0 },
+    { x: 0.0, y: 0.0, z: 1.0 }, { x: 0.0, y: 0.0, z: -1.0 },
+  ], [
+    (4, 0, 1), (4, 1, 2), (4, 2, 3), (4, 3, 0),
+    (5, 1, 0), (5, 2, 1), (5, 3, 2), (5, 0, 3),
+  ])
+  let model = @surface.Model::new(mesh, sharp_angle_degrees=180.0)
+  let result = @surface.simplify_qem(model, 6)
+  result.output.mesh.validate()
+  assert_eq(result.report.stop, @surface.TargetReached)
+  assert_eq(result.output.mesh.face_count(), 6)
+  assert_eq(model.face_count(), 8)
+}
+'''
+
+
 def consumer_tests(version):
     numeric = tuple(int(v) for v in version.split('-')[0].split('.'))
+    if numeric >= (0, 3, 0):
+        return TESTS + MODEL_TESTS + QEM_TESTS, 6
     return (TESTS+MODEL_TESTS,5) if numeric >= (0,2,0) else (TESTS,4)
 
 

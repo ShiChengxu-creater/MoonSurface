@@ -76,7 +76,7 @@ def main():
         bad(option,lambda j,k=option,v=value:j['operations'][0].update({k:v}))
     bad('unknown-operation-field',lambda j:j['operations'][0].update(unknown=1))
     bad('unknown-root-field',lambda j:j.update(unknown=1))
-    bad('unsupported-qem',lambda j:j['operations'][0].update(kind='qem'))
+    bad('unknown-operation-kind',lambda j:j['operations'][0].update(kind='unknown'))
     bad('sharp-angle',lambda j:j.update(sharp_angle=0))
     bad('negative-material',lambda j:j.update(materials=[-1]*len(j['triangles'])))
     bad('missing-corner',lambda j:j['corner_uvs'][0].pop())

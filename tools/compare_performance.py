@@ -39,8 +39,13 @@ def main():
     work=Path(tempfile.mkdtemp(prefix='perf-compare-',dir=base))
     snapshot=subprocess.run(['git','archive','--format=zip',baseline],cwd=ROOT,check=True,capture_output=True).stdout
     old=work/'baseline';unpack(snapshot,old)
-    for name in ['pkg.generated.mbti','exchange/pkg.generated.mbti']:
-        assert (old/name).read_bytes().replace(b'\r\n',b'\n')==(ROOT/name).read_bytes().replace(b'\r\n',b'\n'),name
+    interface = 'pkg.generated.mbti'
+    baseline_declarations = set((old/interface).read_text(encoding='utf-8').strip().split('\n\n'))
+    current_declarations = set((ROOT/interface).read_text(encoding='utf-8').strip().split('\n\n'))
+    # Allow additive declarations while requiring every legacy declaration block intact.
+    assert baseline_declarations <= current_declarations, baseline_declarations - current_declarations
+    exchange = 'exchange/pkg.generated.mbti'
+    assert (old/exchange).read_text(encoding='utf-8') == (ROOT/exchange).read_text(encoding='utf-8')
     run(['moon','build','--target','js','--deny-warn'],cwd=old,target='js')
     run(['moon','build','--target','js','--deny-warn'],target='js')
     cases=[('avocado',json.loads((ROOT/'fixtures/real/avocado/input.json').read_bytes()))]
@@ -83,7 +88,8 @@ def main():
     report=dict(evidence_base('js',[['python','tools/compare_performance.py','--baseline',baseline,
                 '--repeats',str(args.repeats),*(['--smoke'] if args.smoke else [])]]),
         status='passed',baseline_commit=baseline,baseline_archive_sha256=sha256(snapshot).hexdigest(),
-        cases=rows,repeats=args.repeats,warmups=1,public_interfaces_match=True,workspace=str(work),
+        cases=rows,repeats=args.repeats,warmups=1,baseline_public_declarations_preserved=True,
+        workspace=str(work),
         method='alternating fresh Node processes; one warm-up per variant; identical input and output bytes; '
                '20 ms OS peak-counter observations include host overhead and are lower bounds')
     output=base/('performance-smoke.json' if args.smoke else 'performance-comparison.json')

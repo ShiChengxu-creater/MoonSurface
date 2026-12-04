@@ -2,7 +2,6 @@
 import argparse
 from datetime import datetime, timezone
 import json
-import platform
 import sys
 
 from common import ROOT, evidence_base, run
@@ -19,12 +18,13 @@ def main():
     run(['moon', 'fmt', '--check'], target=args.target)
     run([sys.executable, 'tools/check.py', '--target', args.target], target=args.target)
     examples = {}
-    for name in ['local_edit', 'loop_refine', 'feature_remesh']:
+    for name in ['local_edit', 'loop_refine', 'feature_remesh', 'qem_lod']:
         result = run(['moon', 'run', f'examples/{name}', '--target', args.target, '--deny-warn'],
                      target=args.target, capture=True)
         examples[name] = result.stdout.strip().splitlines()
     assert examples['local_edit'] == ['local_edit: V=5 E=8 F=4 chi=1 boundary=4']
     assert examples['feature_remesh'] == ['feature_remesh: attributes=2 materials=2 protected_crease=true']
+    assert examples['qem_lod'] == ['qem_lod: 8 -> 6 faces, chi=2']
     assert examples['loop_refine'] == [f'loop_refine: level={i} {counts} chi=2' for i, counts in
                                      enumerate(['V=4 E=6 F=4', 'V=10 E=24 F=16', 'V=34 E=96 F=64'])]
     for script in ['reference', 'consumer']:
@@ -35,6 +35,7 @@ def main():
         run([sys.executable, 'tools/cli_check.py'], target='js')
         run([sys.executable, 'tools/readme_check.py'], target='js')
         run([sys.executable, 'tools/release_check.py'], target='js')
+        run([sys.executable, 'tools/qem_verify.py'], target='js')
     run(['moon', 'info'], target=args.target)
     run(['git', 'diff', '--exit-code'])
     report = dict(evidence_base(args.target, [['python', 'tools/verify.py', '--target', args.target]]),

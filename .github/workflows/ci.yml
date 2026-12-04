@@ -94,6 +94,8 @@ jobs:
         run: |
           python tools/release_check.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/qem_verify.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/benchmark.py --sizes 16 --repeats 1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/compare_performance.py --smoke --repeats 1
